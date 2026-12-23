@@ -6,8 +6,6 @@ window.RIVERO_DEFAULT_DATA = {
     "fullName": "Rivero Workspace Surabaya",
     "domain": "riveroworkspace.com",
     "tagline": "Workspace, Ballroom, Law & Tax, Ads Creation & Promo Hub",
-    "logoUrl": "",
-    "logoText": "R",
     "address": "Surabaya, Jawa Timur (Update with your verified street address in Edit Site)",
     "googleMapsUrl": "https://business.google.com/",
     "googleMapsLabel": "Set verified Rivero Workspace Surabaya GBP link",
@@ -55,8 +53,7 @@ window.RIVERO_DEFAULT_DATA = {
     "lawTax": {
       "kicker": "03 · Law & Tax Advisory",
       "title": "Clean legal foundations & predictable tax compliance",
-      "desc": "Practical corporate incorporation, business licensing, monthly tax reporting, and contract drafting — supported by a quiet private consultation suite.",
-      "image": "assets/law-tax-suite.jpg"
+      "desc": "Practical corporate incorporation, business licensing, monthly tax reporting, and contract drafting — supported by a quiet private consultation suite."
     },
     "adsCreation": {
       "kicker": "04 · Ads Creation (Photo & Video)",
@@ -67,21 +64,8 @@ window.RIVERO_DEFAULT_DATA = {
       "kicker": "05 · Social Media Ads & Promo Hub",
       "title": "One promo engine for our brand & our clients",
       "desc": "Every campaign gets a dedicated landing URL, dual browser + server-side event tracking, and automatic UTM attribution carried straight into WhatsApp."
-    },
-    "clients": {
-      "kicker": "Trusted Partners & Clients",
-      "title": "Brands & businesses we collaborate with",
-      "desc": "Selected corporate tenants, event hosts, and commercial partners across Surabaya."
     }
   },
-  "clientLogos": [
-    { "id": "client-1", "name": "Client Partner 1", "logo": "", "url": "" },
-    { "id": "client-2", "name": "Client Partner 2", "logo": "", "url": "" },
-    { "id": "client-3", "name": "Client Partner 3", "logo": "", "url": "" },
-    { "id": "client-4", "name": "Client Partner 4", "logo": "", "url": "" },
-    { "id": "client-5", "name": "Client Partner 5", "logo": "", "url": "" },
-    { "id": "client-6", "name": "Client Partner 6", "logo": "", "url": "" }
-  ],
   "workspaces": [
     {
       "id": "ws-coworking",
