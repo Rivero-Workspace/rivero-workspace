@@ -1,27 +1,29 @@
 {
   "brand": {
-    "name": "Rivero Workspace Surabaya",
+    "name": "Rivero Workspace",
     "city": "Surabaya",
     "fullName": "Rivero Workspace Surabaya",
     "domain": "riveroworkspace.com",
     "tagline": "Workspace, Ballroom, Law & Tax, Ads Creation & Promo Hub",
+    "logoUrl": "",
+    "logoText": "R",
     "address": "Surabaya, Jawa Timur (Update with your verified street address in Edit Site)",
     "googleMapsUrl": "https://business.google.com/",
     "googleMapsLabel": "Set verified Rivero Workspace Surabaya GBP link",
-    "email": "admin@riveroworkspace.com",
-    "instagram": "https://instagram.com/rivero.workspace?fqnt=MWd5NTk4anlmMXRyMA==",
-    "tiktok": "https://tiktok.com/@rivero.workspace",
+    "email": "hello@riveroworkspace.com",
+    "instagram": "https://instagram.com/riveroworkspace",
+    "tiktok": "https://tiktok.com/@riveroworkspace",
     "phones": {
-      "main": "+628212323620",
+      "main": "628212323620",
       "mainDisplay": "+62 821-2323-620 (Verify SIM)",
-      "ballroom": "+628212323620",
+      "ballroom": "628212323620",
       "ballroomDisplay": "+62 821-2323-620 (Ballroom Line)",
-      "legal": "+628212323620",
-      "studio": "+628212323620"
+      "legal": "628212323620",
+      "studio": "628212323620"
     },
     "hours": "Mon–Sat · 08:00 – 20:00 WIB",
     "legalDisclaimer": "Layanan konsultasi hukum & advokat dilaksanakan sesuai Kode Etik Advokat Indonesia. Promosi berbayar di situs ini difokuskan pada layanan ruang kerja, ballroom, legalitas/administrasi bisnis, perpajakan, produksi foto/video iklan, dan publikasi promo usaha — bukan iklan diskon perkara litigasi.",
-    "ownerPin": "170814"
+    "ownerPin": "2027"
   },
   "tracking": {
     "ga4MeasurementId": "",
@@ -52,7 +54,8 @@
     "lawTax": {
       "kicker": "03 · Law & Tax Advisory",
       "title": "Clean legal foundations & predictable tax compliance",
-      "desc": "Practical corporate incorporation, business licensing, monthly tax reporting, and contract drafting — supported by a quiet private consultation suite."
+      "desc": "Practical corporate incorporation, business licensing, monthly tax reporting, and contract drafting — supported by a quiet private consultation suite.",
+      "image": "assets/law-tax-suite.jpg"
     },
     "adsCreation": {
       "kicker": "04 · Ads Creation (Photo & Video)",
@@ -63,8 +66,21 @@
       "kicker": "05 · Social Media Ads & Promo Hub",
       "title": "One promo engine for our brand & our clients",
       "desc": "Every campaign gets a dedicated landing URL, dual browser + server-side event tracking, and automatic UTM attribution carried straight into WhatsApp."
+    },
+    "clients": {
+      "kicker": "Trusted Partners & Clients",
+      "title": "Brands & businesses we collaborate with",
+      "desc": "Selected corporate tenants, event hosts, and commercial partners across Surabaya."
     }
   },
+  "clientLogos": [
+    { "id": "client-1", "name": "Client Partner 1", "logo": "", "url": "" },
+    { "id": "client-2", "name": "Client Partner 2", "logo": "", "url": "" },
+    { "id": "client-3", "name": "Client Partner 3", "logo": "", "url": "" },
+    { "id": "client-4", "name": "Client Partner 4", "logo": "", "url": "" },
+    { "id": "client-5", "name": "Client Partner 5", "logo": "", "url": "" },
+    { "id": "client-6", "name": "Client Partner 6", "logo": "", "url": "" }
+  ],
   "workspaces": [
     {
       "id": "ws-coworking",
@@ -72,13 +88,9 @@
       "name": "Flexible Coworking Desk",
       "tag": "Daily / Monthly",
       "desc": "Sunlit shared lounge with ergonomic seating, high-speed fiber Wi-Fi, power outlets at every seat, and quiet phone access.",
-      "specs": [
-        "High-Speed Wi-Fi",
-        "Power Outlets",
-        "Printing Access"
-      ],
+      "specs": ["High-Speed Wi-Fi", "Power Outlets", "Printing Access"],
       "priceLabel": "Starting from",
-      "price": "Rp 100.000 / day",
+      "price": "Rp 75.000 / day",
       "image": "assets/hero-workspace.jpg",
       "refPrefix": "CW",
       "cta": "Book Desk"
@@ -89,11 +101,7 @@
       "name": "Executive Meeting Room",
       "tag": "6 – 14 Pax",
       "desc": "Glass-walled boardroom with 4K display casting, whiteboard, acoustic privacy, and receptionist greeting for visiting clients.",
-      "specs": [
-        "4K Display",
-        "6–14 Seats",
-        "Acoustic Glass"
-      ],
+      "specs": ["4K Display", "6–14 Seats", "Acoustic Glass"],
       "priceLabel": "Starting from",
       "price": "Rp 175.000 / hr",
       "image": "assets/meeting-office.jpg",
@@ -106,13 +114,9 @@
       "name": "Virtual Office Surabaya",
       "tag": "PT / CV Ready",
       "desc": "Prestigious business domicile address for PT/CV registration, mail & parcel handling, plus complimentary meeting room credits.",
-      "specs": [
-        "Domicile Letter",
-        "Mail Handling",
-        "Meeting Quota"
-      ],
+      "specs": ["Domicile Letter", "Mail Handling", "Meeting Quota"],
       "priceLabel": "Starting from",
-      "price": "Rp 6.600.000 / yr",
+      "price": "Rp 3.500.000 / yr",
       "image": "assets/virtual-office.jpg",
       "refPrefix": "VO",
       "cta": "Claim Domicile"
@@ -121,15 +125,11 @@
       "id": "ws-private",
       "category": "Private Office",
       "name": "Private Office Suite",
-      "tag": "2 – 5 Staff",
+      "tag": "2 – 12 Staff",
       "desc": "Fully furnished lockable suite ready for immediate move-in, covering utilities, dedicated address, and reception support.",
-      "specs": [
-        "Lockable Suite",
-        "All Utilities",
-        "Dedicated Address"
-      ],
+      "specs": ["Lockable Suite", "All Utilities", "Dedicated Address"],
       "priceLabel": "Starting from",
-      "price": "Rp 135.000 / hr",
+      "price": "Rp 4.500.000 / mo",
       "image": "assets/private-office.jpg",
       "refPrefix": "PO",
       "cta": "Schedule Tour"
@@ -139,12 +139,12 @@
     {
       "id": "venue-grand",
       "badge": "Flagship Venue",
-      "name": "Main Ballroom",
+      "name": "Grand Ballroom",
       "desc": "Column-free architectural hall framed with ivory drapery, warm chandeliers, built-in stage lighting, and flexible catering access for flagship conferences, product launches, and corporate gala dinners.",
-      "theater": "250 pax",
+      "theater": "450 pax",
       "classroom": "240 pax",
-      "banquet": "160 pax",
-      "price": "Rp 12.500.000 / session",
+      "banquet": "300 pax",
+      "price": "Rp 18.000.000 / session",
       "image": "assets/ballroom-grand.jpg",
       "refPrefix": "GB"
     },
@@ -153,15 +153,48 @@
       "badge": "Intimate Venue",
       "name": "Mini Ballroom",
       "desc": "Warm acoustic oak hall built for executive workshops, training cohorts, community town halls, press briefings, and intimate business dinners with fast setup turnaround.",
-      "theater": "80",
+      "theater": "120 pax",
       "classroom": "70 pax",
-      "banquet": "50",
+      "banquet": "80 pax",
       "price": "Rp 6.500.000 / session",
       "image": "assets/ballroom-mini.jpg",
       "refPrefix": "MB"
     }
   ],
-  "lawTaxServices": [],
+  "lawTaxServices": [
+    {
+      "id": "lt-pt-cv",
+      "num": "01",
+      "title": "PT, CV & NIB Incorporation",
+      "desc": "End-to-end company deed drafting, Kemenkumham approval, NPWP Badan, and OSS RBA business licensing bundled cleanly with Virtual Office domicile.",
+      "price": "Custom / Package",
+      "refPrefix": "LT-PT"
+    },
+    {
+      "id": "lt-tax",
+      "num": "02",
+      "title": "Monthly Tax & SPT Compliance",
+      "desc": "Structured bookkeeping, PPh/PPN calculation, e-Bupot/e-Faktur assistance, and annual corporate or individual SPT reporting with proactive deadlines.",
+      "price": "From Rp 1.500.000 / mo",
+      "refPrefix": "LT-TX"
+    },
+    {
+      "id": "lt-contract",
+      "num": "03",
+      "title": "Contract Review & Corporate Advisory",
+      "desc": "Drafting and reviewing commercial leases, shareholder agreements, vendor SLAs, NDAs, and employment contracts to prevent costly disputes early.",
+      "price": "Consultation",
+      "refPrefix": "LT-CR"
+    },
+    {
+      "id": "lt-trademark",
+      "num": "04",
+      "title": "Trademark (Merek) & IP Filing",
+      "desc": "Pre-filing PDKI DJKI brand clearance checks across target service classes and guided trademark registration to lock down your brand ownership.",
+      "price": "From Rp 3.200.000",
+      "refPrefix": "LT-IP"
+    }
+  ],
   "reels": [
     {
       "id": "reel-1",
@@ -216,8 +249,8 @@
       "pillar": "Workspace & Office",
       "title": "Virtual Office Surabaya — Starter Launch Offer",
       "subtitle": "Legal business domicile + mail handling + meeting room credits for PT & CV founders.",
-      "price": "Rp 5.500.000 / yr",
-      "originalPrice": "Rp 6.600.000",
+      "price": "Rp 2.950.000 / yr",
+      "originalPrice": "Rp 3.500.000",
       "expiry": "2027-01-31T23:59:59+07:00",
       "image": "assets/virtual-office.jpg",
       "phoneKey": "main",
@@ -240,8 +273,8 @@
       "pillar": "Ballroom & Events",
       "title": "Grand & Mini Ballroom Early-Bird Q1 Booking",
       "subtitle": "Lock your corporate summit, workshop, or gala date with complimentary AV rehearsal hours.",
-      "price": "Rp 10.000.000 / session",
-      "originalPrice": "Rp 12.500.000",
+      "price": "Rp 5.900.000 / session",
+      "originalPrice": "Rp 6.500.000",
       "expiry": "2027-02-28T23:59:59+07:00",
       "image": "assets/ballroom-grand.jpg",
       "phoneKey": "ballroom",
@@ -256,6 +289,30 @@
       ],
       "clientName": "Rivero Workspace Surabaya",
       "isLegalSensitive": false
+    },
+    {
+      "id": "promo-law-tax",
+      "slug": "law-tax-check",
+      "ownerType": "own",
+      "pillar": "Law & Tax",
+      "title": "Business Legal & Tax Health Check Session",
+      "subtitle": "Structured compliance review for NIB/KBLI alignment, tax obligations, and PDKI trademark readiness.",
+      "price": "By Appointment",
+      "originalPrice": "",
+      "expiry": "2027-03-31T23:59:59+07:00",
+      "image": "assets/law-tax-suite.jpg",
+      "phoneKey": "legal",
+      "refCode": "LT",
+      "showOnHub": true,
+      "ctaLabel": "Schedule Consultation",
+      "benefits": [
+        "Review of PT/CV deed, KBLI codes & OSS RBA compliance status",
+        "Overview of monthly PPh/PPN & annual SPT reporting calendar",
+        "Initial brand clearance guidance on PDKI DJKI classes",
+        "Private consultation suite — compliant with Kode Etik Advokat"
+      ],
+      "clientName": "Rivero Workspace Surabaya",
+      "isLegalSensitive": true
     },
     {
       "id": "promo-ads",
