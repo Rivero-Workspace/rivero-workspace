@@ -1,0 +1,3 @@
+# Cloudflare Pages SPA routing for clean /promo/* campaign URLs
+/promo/*   /index.html   200
+/promo     /index.html   200
