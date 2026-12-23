@@ -8,6 +8,9 @@
 
 (function () {
   const DRAFT_KEY = 'rivero_site_draft_v2';
+  const IDB_NAME = 'rivero_cms_db_v1';
+  const IDB_DRAFT_STORE = 'drafts';
+  const IDB_MEDIA_STORE = 'media';
 
   let siteData = null;
   let workspaceFilter = 'All';
@@ -49,27 +52,116 @@
     }, 3200);
   }
 
+  function openDraftDb() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('IndexedDB unavailable'));
+        return;
+      }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_DRAFT_STORE)) {
+          db.createObjectStore(IDB_DRAFT_STORE);
+        }
+        if (!db.objectStoreNames.contains(IDB_MEDIA_STORE)) {
+          db.createObjectStore(IDB_MEDIA_STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbSetDraft(data) {
+    try {
+      const db = await openDraftDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_DRAFT_STORE, 'readwrite');
+        tx.objectStore(IDB_DRAFT_STORE).put(data, DRAFT_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {
+      return false;
+    }
+  }
+
+  async function idbGetDraft() {
+    try {
+      const db = await openDraftDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(IDB_DRAFT_STORE, 'readonly');
+        const req = tx.objectStore(IDB_DRAFT_STORE).get(DRAFT_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  async function idbClearDraft() {
+    try {
+      const db = await openDraftDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(IDB_DRAFT_STORE, 'readwrite');
+        tx.objectStore(IDB_DRAFT_STORE).delete(DRAFT_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch { /* ignore */ }
+  }
+
+  function normalizeData(data) {
+    const def = window.RIVERO_DEFAULT_DATA || {};
+    if (!data || typeof data !== 'object') return clone(def);
+    if (!data.brand) data.brand = clone(def.brand || {});
+    if (typeof data.brand.logoUrl !== 'string') data.brand.logoUrl = '';
+    if (typeof data.brand.logoText !== 'string') data.brand.logoText = def.brand?.logoText || 'R';
+    if (!data.sections) data.sections = clone(def.sections || {});
+    if (!data.sections.lawTax) data.sections.lawTax = clone(def.sections?.lawTax || {});
+    if (!data.sections.lawTax.image) data.sections.lawTax.image = def.sections?.lawTax?.image || 'assets/law-tax-suite.jpg';
+    if (!data.sections.clients) data.sections.clients = clone(def.sections?.clients || {
+      kicker: 'Trusted Partners & Clients',
+      title: 'Brands & businesses we collaborate with',
+      desc: 'Selected corporate tenants, event hosts, and commercial partners across Surabaya.'
+    });
+    if (!Array.isArray(data.clientLogos)) {
+      data.clientLogos = clone(def.clientLogos || []);
+    }
+    return data;
+  }
+
   function saveDraft() {
+    idbSetDraft(siteData);
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(siteData));
     } catch {
-      toast('Browser storage full — export site-data.json to keep changes.');
+      // IndexedDB keeps full draft including compressed uploaded images
     }
   }
 
   function resetDefaults() {
     localStorage.removeItem(DRAFT_KEY);
-    siteData = clone(window.RIVERO_DEFAULT_DATA);
+    idbClearDraft();
+    siteData = normalizeData(clone(window.RIVERO_DEFAULT_DATA));
     render();
   }
 
   async function loadData() {
+    const idbDraft = await idbGetDraft();
+    if (idbDraft && idbDraft.brand && Array.isArray(idbDraft.promos)) {
+      siteData = normalizeData(idbDraft);
+      return;
+    }
+
     const draft = localStorage.getItem(DRAFT_KEY);
     if (draft) {
       try {
         const parsed = JSON.parse(draft);
         if (parsed && parsed.brand && Array.isArray(parsed.promos)) {
-          siteData = parsed;
+          siteData = normalizeData(parsed);
           return;
         }
       } catch { /* fall through */ }
@@ -79,17 +171,20 @@
       try {
         const res = await fetch('data/site-data.json', { cache: 'no-cache' });
         if (res.ok) {
-          siteData = await res.json();
+          siteData = normalizeData(await res.json());
           return;
         }
       } catch { /* fallback below */ }
     }
 
-    siteData = clone(window.RIVERO_DEFAULT_DATA);
+    siteData = normalizeData(clone(window.RIVERO_DEFAULT_DATA));
   }
 
   function parseRoute() {
     const rawHash = window.location.hash || '';
+    if (rawHash === '#/admin=A') {
+      return { view: 'home', openAdmin: true };
+    }
     if (rawHash.startsWith('#/promo/')) {
       const rest = rawHash.slice('#/promo/'.length).split('?')[0].replace(/\/+$/, '');
       if (rest) return { view: 'campaign', slug: decodeURIComponent(rest) };
@@ -193,11 +288,36 @@
     });
   }
 
+  function renderLogoSlot(el, brand, isFooter) {
+    if (!el) return;
+    const url = (brand.logoUrl || '').trim();
+    const fallback = (brand.logoText || brand.name || 'R').trim().slice(0, 2).toUpperCase();
+    if (url) {
+      el.classList.add('has-logo');
+      el.innerHTML = `<img class="brand-logo-img" src="${esc(url)}" alt="${esc(brand.fullName || brand.name)}" />`;
+      if (isFooter) {
+        el.style.background = 'transparent';
+      }
+    } else {
+      el.classList.remove('has-logo');
+      el.textContent = fallback || 'R';
+      el.style.background = isFooter ? 'var(--accent-brass)' : '';
+    }
+  }
+
   function updateChrome() {
     const b = siteData.brand;
     document.getElementById('header-brand-name').textContent = b.name;
     document.getElementById('header-brand-sub').textContent = b.city;
     document.title = `${b.fullName} — Workspace, Ballroom, Law & Tax, Ads Studio & Promo Hub`;
+
+    renderLogoSlot(document.getElementById('header-logo-slot'), b, false);
+    renderLogoSlot(document.getElementById('footer-logo-slot'), b, true);
+
+    if (b.logoUrl) {
+      const fav = document.querySelector('link[rel="icon"]');
+      if (fav) fav.setAttribute('href', b.logoUrl);
+    }
 
     const route = parseRoute();
     document.querySelectorAll('.nav-link').forEach((link) => {
@@ -236,9 +356,10 @@
 
   function renderPromoCard(p) {
     const isClient = p.ownerType === 'client';
+    const promoIdx = siteData.promos.indexOf(p);
     return `
       <article class="promo-card">
-        <div class="promo-card-media">
+        <div class="promo-card-media" data-edit-img="promos.${promoIdx}.image" data-edit-img-label="Drop / klik foto promo">
           <img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" />
           <div class="promo-badges">
             <span class="badge ${isClient ? 'badge-client' : 'badge-own'}">${isClient ? 'Client Promo' : 'Rivero Offer'}</span>
@@ -272,9 +393,13 @@
 
     return `
       <!-- HERO -->
-      <section class="hero" id="top">
+      <section class="hero" id="top" data-edit-img-drop="hero.image">
         <img class="hero-media" src="${esc(d.hero.image)}" alt="Rivero Workspace Surabaya architectural lounge" />
         <div class="hero-scrim"></div>
+        <button type="button" class="hero-img-btn" data-edit-img="hero.image" data-edit-img-label="Ganti Foto Hero">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Drop / Ganti Foto Hero</span>
+        </button>
         <div class="container hero-content">
           <div class="hero-eyebrow" data-edit="hero.eyebrow">${esc(d.hero.eyebrow)}</div>
           <h1 class="hero-title" data-edit="hero.title">${esc(d.hero.title)}</h1>
@@ -335,7 +460,7 @@
               const idx = d.workspaces.indexOf(item);
               return `
                 <article class="space-card">
-                  <div class="space-card-media">
+                  <div class="space-card-media" data-edit-img="workspaces.${idx}.image" data-edit-img-label="Drop / klik foto">
                     <img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy" />
                     <span class="space-tag" data-edit="workspaces.${idx}.tag">${esc(item.tag)}</span>
                   </div>
@@ -374,7 +499,7 @@
           <div class="venue-stack">
             ${d.venues.map((v, i) => `
               <div class="venue-row ${i % 2 === 1 ? 'is-reversed' : ''}">
-                <div class="venue-media">
+                <div class="venue-media" data-edit-img="venues.${i}.image" data-edit-img-label="Drop / klik foto venue">
                   <img src="${esc(v.image)}" alt="${esc(v.name)}" loading="lazy" />
                 </div>
                 <div class="venue-info">
@@ -411,8 +536,8 @@
 
           <div class="law-layout">
             <div>
-              <div class="law-feature-img">
-                <img src="assets/law-tax-suite.jpg" alt="Private Law and Tax consultation suite at Rivero Workspace Surabaya" loading="lazy" />
+              <div class="law-feature-img" data-edit-img="sections.lawTax.image" data-edit-img-label="Drop / klik foto Law & Tax">
+                <img src="${esc(d.sections.lawTax.image || 'assets/law-tax-suite.jpg')}" alt="Private Law and Tax consultation suite at Rivero Workspace Surabaya" loading="lazy" />
               </div>
               <div class="ethics-note">
                 <strong>Compliance · Kode Etik Advokat</strong>
@@ -451,7 +576,7 @@
 
           <div class="reel-grid">
             ${d.reels.map((r, i) => `
-              <button class="reel-card" data-open-reel="${i}" aria-label="Preview ${esc(r.title)}">
+              <button class="reel-card" data-open-reel="${i}" data-edit-img="reels.${i}.image" data-edit-img-label="Drop / klik poster" aria-label="Preview ${esc(r.title)}">
                 <img src="${esc(r.image)}" alt="${esc(r.title)}" loading="lazy" />
                 <div class="reel-scrim"></div>
                 <span class="reel-play" aria-hidden="true">
@@ -498,6 +623,60 @@
           </div>
 
           ${renderUtmLab()}
+        </div>
+      </section>
+
+      ${renderClientsSection()}
+    `;
+  }
+
+  function renderClientsSection() {
+    const d = siteData;
+    const sec = d.sections.clients || {};
+    const clients = Array.isArray(d.clientLogos) ? d.clientLogos : [];
+    const isEdit = window.RiveroCMS && window.RiveroCMS.isEditMode();
+
+    return `
+      <section class="section section-surface section-clients" id="clients">
+        <div class="container">
+          <div class="clients-header">
+            <div>
+              <span class="section-kicker" data-edit="sections.clients.kicker">${esc(sec.kicker || 'Trusted Partners & Clients')}</span>
+              <h2 class="clients-title" data-edit="sections.clients.title">${esc(sec.title || 'Brands & businesses we collaborate with')}</h2>
+            </div>
+            <p class="clients-desc" data-edit="sections.clients.desc">${esc(sec.desc || 'Selected corporate tenants, event hosts, and commercial partners across Surabaya.')}</p>
+          </div>
+
+          <div class="clients-grid">
+            ${clients.map((c, i) => {
+              const hasImg = Boolean((c.logo || '').trim());
+              const inner = hasImg
+                ? `<img src="${esc(c.logo)}" alt="${esc(c.name || 'Client logo')}" loading="lazy" />`
+                : `<span class="client-wordmark" data-edit="clientLogos.${i}.name">${esc(c.name || `Client ${i + 1}`)}</span>`;
+              const deleteBtn = isEdit
+                ? `<button type="button" class="client-del-btn" data-del-client-inline="${i}" title="Hapus logo klien" aria-label="Hapus ${esc(c.name)}">×</button>`
+                : '';
+              if (c.url && !isEdit) {
+                return `
+                  <a class="client-logo-card" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" title="${esc(c.name)}">
+                    ${inner}
+                  </a>
+                `;
+              }
+              return `
+                <div class="client-logo-card ${hasImg ? 'has-img' : 'is-placeholder'}" data-edit-img="clientLogos.${i}.logo" data-edit-img-type="logo" data-edit-img-label="Drop logo">
+                  ${deleteBtn}
+                  ${inner}
+                  ${isEdit && hasImg ? `<span class="client-edit-name" data-edit="clientLogos.${i}.name">${esc(c.name || '')}</span>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="clients-dropzone" id="clients-multi-dropzone" role="button" tabindex="0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span><strong>Drag &amp; drop logo klien di sini</strong> (bisa banyak file sekaligus — PNG / SVG / WebP transparan) atau klik untuk pilih file</span>
+          </div>
         </div>
       </section>
     `;
@@ -580,7 +759,7 @@
               <button class="filter-tab ${promoFilter === 'own' ? 'active' : ''}" data-promo-filter="own">Rivero Offers</button>
               <button class="filter-tab ${promoFilter === 'client' ? 'active' : ''}" data-promo-filter="client">Client Spotlights</button>
             </div>
-            <button class="btn btn-sm btn-light" id="hub-add-promo-btn">+ Add / Edit Promos in CMS</button>
+            ${window.RiveroCMS && window.RiveroCMS.isEditMode() ? `<button class="btn btn-sm btn-light" id="hub-add-promo-btn">+ Add / Edit Promos in CMS</button>` : ''}
           </div>
 
           ${list.length === 0 ? `<div class="empty-state">No promos match this filter. Toggle <em>Show on /promo</em> inside the Admin CMS Promo Builder.</div>` : `
@@ -635,7 +814,7 @@
       <section class="container">
         <div class="campaign-layout">
           <div>
-            <div class="campaign-media">
+            <div class="campaign-media" data-edit-img="promos.${siteData.promos.indexOf(promo)}.image" data-edit-img-label="Drop / klik foto promo">
               <img src="${esc(promo.image)}" alt="${esc(promo.title)}" />
             </div>
             <h2 style="font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;">What's Included</h2>
@@ -787,7 +966,10 @@
     });
 
     app.querySelectorAll('[data-open-reel]').forEach((btn) => {
-      btn.addEventListener('click', () => openReelModal(Number(btn.getAttribute('data-open-reel'))));
+      btn.addEventListener('click', () => {
+        if (window.RiveroCMS.isEditMode()) return;
+        openReelModal(Number(btn.getAttribute('data-open-reel')));
+      });
     });
 
     app.querySelectorAll('[data-open-campaign]').forEach((btn) => {
@@ -838,7 +1020,18 @@
     const hubCmsBtn = document.getElementById('hub-add-promo-btn');
     if (hubCmsBtn) hubCmsBtn.addEventListener('click', () => {
       if (window.RiveroCMS.isEditMode()) window.RiveroCMS.openDrawer('promos');
-      else document.getElementById('header-edit-btn').click();
+    });
+
+    app.querySelectorAll('[data-del-client-inline]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute('data-del-client-inline'));
+        siteData.clientLogos.splice(idx, 1);
+        saveDraft();
+        render();
+        toast('Logo klien dihapus dari daftar.');
+      });
     });
 
     const leadForm = document.getElementById('campaign-lead-form');
@@ -942,6 +1135,10 @@
     });
 
     window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#/admin=A') {
+        window.RiveroCMS.checkAdminHash();
+        return;
+      }
       window.RiveroTracker.captureUtm();
       renderUtmBanner();
       render();
@@ -961,6 +1158,7 @@
     });
 
     render();
+    window.RiveroCMS.checkAdminHash();
   }
 
   document.addEventListener('DOMContentLoaded', init);
